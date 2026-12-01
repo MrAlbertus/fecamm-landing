@@ -16,7 +16,8 @@
   --pendent-ink: #6b4b00;
   --radius: 14px;
   --shadow: 0 1px 2px rgb(13 27 77 / 6%), 0 8px 24px rgb(13 27 77 / 8%);
-  --wrap: 72rem;
+  --wrap: 100rem; /* 1600 px: aprofita pantalles grans sense línies de text infinites */
+  --gutter: clamp(1rem, 4vw, 4rem);
   --font: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
@@ -95,7 +96,7 @@ a {
 }
 
 .wrap {
-  width: min(100% - 2rem, var(--wrap));
+  width: min(100% - 2 * var(--gutter), var(--wrap));
   margin-inline: auto;
 }
 
@@ -396,6 +397,7 @@ a {
 /* ---------- Vídeo (façana: no carrega res fins que hi hagi enllaç) ---------- */
 .video {
   position: relative;
+  max-width: 80rem; /* més ample faria el vídeo més alt que la pantalla */
   margin-top: 2.5rem;
   aspect-ratio: 16 / 9;
   border-radius: calc(var(--radius) + 6px);
