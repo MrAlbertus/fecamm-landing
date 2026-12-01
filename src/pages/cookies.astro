@@ -1,0 +1,26 @@
+---
+import Pagina from '../layouts/Pagina.astro';
+import Pendent from '../components/Pendent.astro';
+---
+
+<Pagina title="Política de galetes" description="Quines galetes fa servir aquest web.">
+  <h2>Aquest web no instal·la galetes</h2>
+  <p>
+    No fem servir galetes (cookies) ni cap altra eina que guardi informació al teu dispositiu per seguir-te. Per
+    això no et mostrem cap bàner de consentiment.
+  </p>
+
+  <h2>Analítica</h2>
+  <p>
+    Per saber quantes visites rep el web fem servir, si està activada, Cloudflare Web Analytics, que compta visites
+    sense galetes ni emmagatzematge local i sense identificar les persones.
+    <Pendent text="Confirmar si s'activa i on es guarden les dades" />
+  </p>
+
+  <h2>Vídeos i continguts de tercers</h2>
+  <p>
+    Quan s'hi incrusti el vídeo de la FECAMM, no es carregarà fins que premis el botó de reproduir. Si el vídeo és
+    de YouTube, es farà servir el mode de privacitat millorada (youtube-nocookie.com). Si algun servei de tercers
+    necessités galetes, s'afegiria un bàner per demanar el consentiment abans de carregar-lo.
+  </p>
+</Pagina>

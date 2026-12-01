@@ -1,0 +1,78 @@
+---
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import { site } from '../data/contingut';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = `${site.nom} (${site.sigles})`, description = site.descripcio } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Web de prova: noindex per defecte. Només amb INDEXABLE=true (per mesurar el SEO "real"
+// amb Lighthouse) es treu l'etiqueta.
+const indexable = process.env.INDEXABLE === 'true';
+
+// Analítica sense galetes (Cloudflare Web Analytics). Només es carrega si hi ha token:
+// es crea a Cloudflare (Analytics & Logs > Web Analytics) i es posa com a variable d'entorn
+// PUBLIC_CF_BEACON_TOKEN al projecte de Pages. Sense token, la web no carrega cap script extern.
+const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
+
+// Dades estructurades (schema.org) perquè cercadors i assistents d'IA entenguin qui és
+// l'entitat. Sense telèfons ni correus: a la web de prova no hi va cap dada de contacte real.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  name: site.nom,
+  alternateName: site.sigles,
+  description,
+  url: Astro.site?.href,
+  areaServed: { '@type': 'AdministrativeArea', name: 'Catalunya' },
+  knowsAbout: ['Malalties minoritàries', 'Malalties rares', 'Associacions de pacients'],
+};
+---
+
+<!doctype html>
+<html lang={site.idioma} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#14286b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- Com es veu l'enllaç quan es comparteix per WhatsApp o xarxes -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ca_ES" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+
+    <script is:inline>document.documentElement.classList.replace('no-js', 'js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {
+      beacon && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: beacon })}
+        />
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#contingut">Salta al contingut</a>
+    <p class="avis-prova">
+      <strong>Web de prova, no oficial.</strong> Exercici de pràctiques: no és la web de la FECAMM i els
+      formularis no envien cap dada.
+    </p>
+    <slot />
+  </body>
+</html>

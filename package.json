@@ -1,0 +1,21 @@
+{
+  "name": "fecamm-landing",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Exercici de pràctiques: landing de prova per a la FECAMM (no és la web oficial)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4322",
+    "lighthouse": "node scripts/lighthouse.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.0",
+    "astro": "7.4.1"
+  },
+  "devDependencies": {
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^13.6.0"
+  }
+}

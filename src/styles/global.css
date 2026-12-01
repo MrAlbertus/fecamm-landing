@@ -1,0 +1,907 @@
+/* FECAMM landing (web de prova). Mòbil primer: els estils base són per a pantalla
+   petita i les media queries afegeixen columnes a partir de 48rem i 64rem. */
+
+:root {
+  --navy: #14286b;
+  --navy-2: #0d1b4d;
+  --teal: #0a7c7c; /* contrast AA amb blanc (5,1:1) */
+  --teal-clar: #18a8a3; /* només per a fons i decoració, mai text petit sobre blanc */
+  --blue: #2350c4;
+  --ink: #17213a;
+  --muted: #4a5672; /* 7,4:1 sobre blanc */
+  --bg: #ffffff;
+  --bg-soft: #f2f7f8;
+  --line: #d9e2ea;
+  --pendent-bg: #fff3c4;
+  --pendent-ink: #6b4b00;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(13 27 77 / 6%), 0 8px 24px rgb(13 27 77 / 8%);
+  --wrap: 72rem;
+  --font: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  color: var(--navy);
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+  font-weight: 800;
+}
+
+h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: min(100% - 2rem, var(--wrap));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 8px;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- Avís de web de prova ---------- */
+.avis-prova {
+  background: var(--navy-2);
+  color: #fff;
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 0.45rem 1rem;
+}
+.avis-prova strong {
+  color: #ffd75e;
+}
+
+/* ---------- Etiqueta PENDENT ---------- */
+.pendent {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35em;
+  padding: 0.1em 0.5em;
+  border: 1px dashed #b88a00;
+  border-radius: 6px;
+  background: var(--pendent-bg);
+  color: var(--pendent-ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.pendent b {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Botons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.975rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn--navy {
+  background: var(--navy);
+  color: #fff;
+}
+.btn--navy:hover {
+  background: var(--navy-2);
+}
+.btn--teal {
+  background: var(--teal);
+  color: #fff;
+}
+.btn--teal:hover {
+  background: #076464;
+}
+.btn--ghost {
+  background: transparent;
+  border-color: currentColor;
+  color: var(--navy);
+}
+.btn--ghost:hover {
+  background: var(--bg-soft);
+}
+.btn--small {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+/* ---------- Capçalera ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.header__in {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--navy);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+.logo svg {
+  width: 2.4rem;
+  height: auto;
+}
+.nav {
+  margin-left: auto;
+}
+.nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav__list a {
+  display: block;
+  padding: 0.75rem 0.25rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.nav__list a:hover {
+  color: var(--blue);
+}
+.nav__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  padding: 0.5rem 1rem 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.nav__panel[hidden] {
+  display: none;
+}
+.nav__cta {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+.no-js .nav__toggle {
+  display: none;
+}
+.no-js .nav__panel[hidden] {
+  display: block;
+  position: static;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+
+@media (min-width: 64rem) {
+  .nav__toggle {
+    display: none;
+  }
+  .nav__panel,
+  .nav__panel[hidden] {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    position: static;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .nav__list {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .nav__list a {
+    padding: 0.5rem 0;
+    font-size: 0.95rem;
+  }
+  .nav__cta {
+    margin: 0;
+  }
+}
+
+/* ---------- Seccions ---------- */
+.section {
+  padding-block: clamp(3rem, 2rem + 4vw, 5.5rem);
+}
+.section--soft {
+  background: var(--bg-soft);
+}
+.section__head {
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+.section__head p {
+  color: var(--muted);
+}
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  color: var(--teal);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 48rem) {
+  .grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.card p:last-child {
+  margin-bottom: 0;
+}
+.card .pendent {
+  margin-top: 0.75rem;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) 2rem;
+  background:
+    radial-gradient(60rem 30rem at 100% 0%, rgb(24 168 163 / 12%), transparent 60%),
+    radial-gradient(50rem 30rem at 0% 100%, rgb(35 80 196 / 8%), transparent 60%);
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 1.3rem + 4.2vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+}
+.hero__lead {
+  max-width: 38rem;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  color: var(--muted);
+}
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ---------- Vídeo (façana: no carrega res fins que hi hagi enllaç) ---------- */
+.video {
+  position: relative;
+  margin-top: 2.5rem;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius) + 6px);
+  overflow: hidden;
+  background:
+    radial-gradient(40rem 20rem at 80% 10%, rgb(24 168 163 / 55%), transparent 60%),
+    linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+  box-shadow: var(--shadow);
+  color: #fff;
+}
+.video__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.video__icon {
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+  transition: transform 0.2s;
+}
+.video__play:hover .video__icon {
+  transform: scale(1.06);
+}
+.video__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(transparent, rgb(13 27 77 / 85%));
+  font-size: 0.9rem;
+}
+.video__msg {
+  margin-top: 0.75rem;
+}
+
+/* ---------- Xifres ---------- */
+.xifres {
+  background: var(--navy);
+  color: #fff;
+  padding-block: 2rem;
+}
+.xifres__list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem 1rem;
+  margin: 0;
+}
+@media (min-width: 48rem) {
+  .xifres__list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.xifres dt {
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.xifres dd {
+  margin: 0.25rem 0 0;
+  color: #cfd8f2;
+  font-size: 0.95rem;
+}
+.xifres .pendent {
+  margin-top: 0.4rem;
+}
+
+/* ---------- Temes forts ---------- */
+.tema {
+  display: flex;
+  flex-direction: column;
+  min-height: 13rem;
+  padding: 1.75rem;
+  border-radius: var(--radius);
+  color: #fff;
+}
+.tema h3 {
+  color: inherit;
+  font-size: 1.5rem;
+}
+.tema p {
+  color: rgb(255 255 255 / 92%);
+}
+.tema--teal {
+  background: var(--teal);
+}
+.tema--navy {
+  background: var(--navy);
+}
+.tema--blue {
+  background: var(--blue);
+}
+.tema .pendent {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+/* ---------- Presència institucional ---------- */
+.fets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fet {
+  position: relative;
+  padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+  border-left: 4px solid var(--teal);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.fet time {
+  display: block;
+  color: var(--teal);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fet h3 {
+  margin: 0.25rem 0;
+}
+.fet p {
+  margin: 0;
+  color: var(--muted);
+}
+.nota {
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- Projectes ---------- */
+.projectes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+@media (min-width: 40rem) {
+  .projectes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (min-width: 64rem) {
+  .projectes {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+.projecte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.projecte__num {
+  color: var(--teal);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.projecte__titol {
+  color: var(--navy);
+  font-weight: 700;
+}
+.projecte__estat {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- Campanyes ---------- */
+.campanya {
+  display: flex;
+  flex-direction: column;
+}
+.campanya .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.campanya p {
+  color: var(--muted);
+}
+
+/* ---------- Participa ---------- */
+.participa {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 64rem) {
+  .participa {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: start;
+  }
+}
+.dades-pagament {
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.dades-pagament div {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+.dades-pagament dt {
+  font-weight: 700;
+  color: var(--navy);
+}
+.dades-pagament dd {
+  margin: 0.25rem 0 0;
+}
+
+/* ---------- Formularis ---------- */
+.form {
+  display: grid;
+  gap: 1rem;
+}
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+.field label,
+.field legend {
+  font-weight: 700;
+  color: var(--navy);
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #8794b0;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink);
+}
+.field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+.field__hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+fieldset.field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+.radios label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  color: var(--ink);
+  min-height: 2.75rem;
+}
+.radios input,
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  accent-color: var(--teal);
+}
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.check input {
+  margin-top: 0.2rem;
+  flex: none;
+}
+.check label {
+  font-weight: 500;
+  color: var(--ink);
+}
+.form__status {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #e5f4ef;
+  color: #0b4d3f;
+  font-weight: 600;
+}
+.form__status:empty {
+  display: none;
+}
+
+/* ---------- Agenda ---------- */
+.agenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.agenda li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.agenda time {
+  min-width: 7.5rem;
+  color: var(--teal);
+  font-weight: 800;
+}
+.agenda strong {
+  color: var(--navy);
+}
+.etiqueta {
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- Preguntes (xat de preguntes freqüents) ---------- */
+.faq__search {
+  margin-bottom: 1rem;
+}
+.faq details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.faq details + details {
+  margin-top: 0.5rem;
+}
+.faq summary {
+  padding: 1rem 1.25rem;
+  font-weight: 700;
+  color: var(--navy);
+  cursor: pointer;
+  min-height: 2.75rem;
+}
+.faq details > p {
+  margin: 0;
+  padding: 0 1.25rem 1.1rem;
+  color: var(--muted);
+}
+.faq__buit {
+  color: var(--muted);
+}
+
+/* ---------- Federa't ---------- */
+.federat {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border-radius: calc(var(--radius) + 6px);
+  background: linear-gradient(120deg, #e3f5f4, #e8eefc);
+}
+.federat h2 {
+  margin: 0;
+}
+@media (min-width: 48rem) {
+  .federat {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- Peu ---------- */
+.footer {
+  padding-block: 3rem 2rem;
+  background: var(--navy-2);
+  color: #d5dcef;
+  font-size: 0.95rem;
+}
+.footer a {
+  color: #fff;
+}
+.footer h2 {
+  color: #fff;
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+.footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.footer__grid {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 48rem) {
+  .footer__grid {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+.footer__legal {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 15%);
+  font-size: 0.85rem;
+}
+.footer .pendent {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Agenda: detalls i inscripció ---------- */
+.agenda__cos {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 14rem;
+}
+.agenda__lloc,
+.agenda__resum {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.agenda__btn {
+  margin-left: auto;
+}
+
+/* Diàleg natiu (<dialog>): el navegador gestiona el focus i la tecla Esc */
+.dialeg {
+  width: min(100% - 2rem, 30rem);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgb(13 27 77 / 35%);
+}
+.dialeg::backdrop {
+  background: rgb(13 27 77 / 55%);
+}
+.dialeg h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.dialeg__acte {
+  margin: 0;
+  color: var(--teal);
+  font-weight: 700;
+}
+.dialeg__botons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- Pàgines legals ---------- */
+.legal {
+  max-width: 46rem;
+}
+.legal h1 {
+  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem);
+}
+.legal h2 {
+  margin-top: 2rem;
+  font-size: 1.35rem;
+}
+.legal ul {
+  padding-left: 1.25rem;
+}
+.esborrany {
+  padding: 1rem 1.25rem;
+  margin-bottom: 2rem;
+  border: 1px dashed #b88a00;
+  border-radius: 10px;
+  background: var(--pendent-bg);
+  color: var(--pendent-ink);
+}
+
+.video__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

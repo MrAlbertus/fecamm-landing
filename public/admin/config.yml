@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@0.253.2/schema/sveltia-cms.json
+#
+# Editor de la landing FECAMM (web de prova). Cada col·lecció correspon a un esquema de
+# src/content.config.ts: si hi afegeixes, canvies o treus un camp, fes-ho també aquí,
+# o l'editor desarà fitxers que trencaran la compilació.
+
+app_title: Editor FECAMM (web de prova)
+logo:
+  src: /favicon.svg
+
+backend:
+  name: github
+  repo: MrAlbertus/fecamm-landing
+  branch: main
+  # Mentre no hi hagi un servidor d'accés OAuth (com el Worker cms-auth de FEDERG),
+  # s'entra amb un token d'accés de GitHub limitat a aquest repositori.
+  # Amb Chrome o Edge també es pot fer servir "Treballa amb un repositori local".
+  auth_methods: [token]
+  squash_merges: true
+  commit_messages:
+    create: 'Crea {{collection}} "{{slug}}"'
+    update: 'Actualitza {{collection}} "{{slug}}"'
+    delete: 'Esborra {{collection}} "{{slug}}"'
+    uploadMedia: 'Puja "{{path}}"'
+    deleteMedia: 'Esborra "{{path}}"'
+
+# Cada canvi és un esborrany (pull request) amb vista prèvia a Cloudflare Pages abans de publicar-lo.
+publish_mode: editorial_workflow
+
+# [PENDENT] adreça de la vista prèvia quan es publiqui a Cloudflare Pages
+site_url: https://fecamm-landing.pages.dev
+
+media_folder: /public/uploads
+public_folder: /uploads
+media_libraries:
+  stock_assets:
+    providers: []
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: agenda
+    label: Agenda
+    label_singular: Acte
+    icon: event
+    description: Sopars solidaris, dies mundials i actes. Si un acte encara no té data, deixa-la buida i explica què falta a "Pendent".
+    folder: src/content/agenda
+    create: true
+    slug: '{{titol}}'
+    identifier_field: titol
+    summary: '{{titol}}'
+    sortable_fields: [data, titol]
+    fields:
+      - { name: titol, label: Títol, widget: string }
+      - name: data
+        label: Data
+        widget: datetime
+        type: date
+        required: false
+        hint: Quan passa la data, l'acte surt com a "Fet" i el botó "M'hi apunto" desapareix.
+      - { name: lloc, label: Lloc, widget: string, required: false }
+      - { name: resum, label: Resum, widget: text, required: false, hint: Una o dues frases. }
+      - name: inscripcio
+        label: Permetre inscripcions
+        widget: boolean
+        default: false
+        required: false
+        hint: Mostra el botó "M'hi apunto". A la web de prova el formulari no envia res.
+      - name: pendent
+        label: Pendent
+        widget: string
+        required: false
+        hint: 'Què falta confirmar (per exemple: "Data per confirmar"). Surt amb una etiqueta [PENDENT].'
+      - { name: visible, label: Visible a la web, widget: boolean, default: true, required: false }
+
+  - name: campanyes
+    label: Campanyes
+    label_singular: Campanya
+    icon: campaign
+    description: Les campanyes de l'apartat "Acció". L'ordre més baix surt primer.
+    folder: src/content/campanyes
+    create: true
+    slug: '{{titol}}'
+    identifier_field: titol
+    summary: '{{ordre}}. {{titol}}'
+    sortable_fields: [ordre, titol]
+    fields:
+      - { name: titol, label: Títol, widget: string }
+      - { name: resum, label: Resum, widget: text, hint: Una frase. }
+      - { name: ordre, label: Ordre, widget: number, value_type: int, default: 99 }
+      - { name: visible, label: Visible a la web, widget: boolean, default: true, required: false }
+
+  - name: projectes
+    label: Projectes
+    label_singular: Projecte
+    icon: folder
+    description: Els projectes de la federació. Quan un projecte tingui pàgina, posa'n l'enllaç.
+    folder: src/content/projectes
+    create: true
+    slug: 'projecte-{{fields.num}}'
+    identifier_field: titol
+    summary: '{{num}}. {{titol}}'
+    sortable_fields: [num, titol]
+    fields:
+      - { name: num, label: Número, widget: number, value_type: int, min: 1 }
+      - { name: titol, label: Títol, widget: string }
+      - { name: resum, label: Resum curt, widget: string, required: false, hint: 'Si és buit, surt "Fitxa pendent".' }
+      - { name: enllac, label: Enllaç a la fitxa, widget: string, required: false, hint: 'Adreça completa, començant per https://' }
+
+  - name: presencia
+    label: Presència institucional
+    label_singular: Acte institucional
+    icon: account_balance
+    description: Només actes fets i confirmats. Les visites previstes o per verificar no es publiquen.
+    folder: src/content/presencia
+    create: true
+    slug: '{{data}}-{{lloc}}'
+    identifier_field: lloc
+    summary: "{{lloc}} ({{data | date('YYYY-MM-DD')}})"
+    sortable_fields: [data, lloc]
+    fields:
+      - { name: data, label: Data, widget: datetime, type: date }
+      - { name: lloc, label: Institució o lloc, widget: string }
+      - { name: acte, label: Què es va fer, widget: text }
+      - name: confirmat
+        label: Confirmo que l'acte s'ha fet
+        widget: boolean
+        default: false
+        hint: Si no està marcat, l'acte es desa però no surt a la web.

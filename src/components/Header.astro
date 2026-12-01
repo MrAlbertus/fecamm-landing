@@ -1,0 +1,60 @@
+---
+import Logo from './Logo.astro';
+import { site, menu } from '../data/contingut';
+
+// A la landing els enllaços són #ancoratges; a les altres pàgines (legal) porten a /#ancoratge.
+const { home = true } = Astro.props as { home?: boolean };
+const pre = home ? '' : '/';
+---
+
+<header class="header">
+  <div class="wrap header__in">
+    <a class="logo" href={`${pre}#inici`} aria-label={`${site.sigles}, inici`}>
+      <Logo />
+      <span>{site.sigles}</span>
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        Menú
+      </button>
+      <div class="nav__panel" id="menu" hidden>
+        <ul class="nav__list">
+          {menu.map((m) => <li><a href={`${pre}${m.href}`}>{m.text}</a></li>)}
+        </ul>
+        <div class="nav__cta">
+          <a class="btn btn--navy btn--small" href={`${pre}#fes-te-soci`}>Fes-te soci/a</a>
+          <a class="btn btn--teal btn--small" href={`${pre}#dona`}>Dona</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Menú mòbil: s'obre amb el botó, es tanca amb Esc o en triar un enllaç.
+  const toggle = document.querySelector<HTMLButtonElement>('.nav__toggle');
+  const panel = document.getElementById('menu');
+  const desktop = window.matchMedia('(min-width: 64rem)');
+  if (toggle && panel) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open && !desktop.matches;
+    };
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    panel.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a') && !desktop.matches) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    desktop.addEventListener('change', () => setOpen(false));
+  }
+</script>

@@ -1,0 +1,539 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Pendent from '../components/Pendent.astro';
+import { site, xifres, quiSom, temesForts, participa, preguntes, fonts } from '../data/contingut';
+import { VIDEO, urlInsercio } from '../config/video';
+
+const videoUrl = urlInsercio();
+
+// Contingut editable des de /admin/ (src/content/)
+const presencia = (await getCollection('presencia', (p) => p.data.confirmat)).sort((a, b) => +a.data.data - +b.data.data);
+const projectes = (await getCollection('projectes')).sort((a, b) => a.data.num - b.data.num);
+const campanyes = (await getCollection('campanyes', (c) => c.data.visible)).sort((a, b) => a.data.ordre - b.data.ordre);
+
+// Agenda: primer el que ve (per data), després el que no té data i al final el que ja ha passat.
+// "Fet" o "Previst" es calcula amb la data de compilació: la web s'ha de recompilar de tant en tant.
+const avui = new Date();
+avui.setHours(0, 0, 0, 0);
+const actes = (await getCollection('agenda', (a) => a.data.visible)).map((a) => ({
+  ...a.data,
+  id: a.id,
+  passat: a.data.data ? a.data.data < avui : false,
+}));
+const ordre = (a: (typeof actes)[number]) => (a.passat ? 2 : a.data ? 0 : 1);
+actes.sort((a, b) => ordre(a) - ordre(b) || (+(a.data ?? 0) - +(b.data ?? 0)) * (a.passat ? -1 : 1));
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const dataLlarga = (d: Date) =>
+  new Intl.DateTimeFormat('ca', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
+---
+
+<Base>
+  <Header />
+
+  <main id="contingut">
+    <!-- 1. Entrada: el nom complet és el protagonista i el vídeo ocupa el centre -->
+    <section class="hero" id="inici" aria-labelledby="titol">
+      <div class="wrap">
+        <span class="eyebrow">Federació · Catalunya</span>
+        <h1 id="titol">{site.nom}</h1>
+        <p class="hero__lead">{site.lema} {site.descripcio}</p>
+        <div class="hero__cta">
+          <a class="btn btn--navy" href="#fes-te-soci">Fes-te soci/a</a>
+          <a class="btn btn--ghost" href="#participa">Vull ajudar</a>
+        </div>
+
+        <figure class="video">
+          <button class="video__play" type="button" data-embed={videoUrl} data-titol={VIDEO.titol} aria-describedby={videoUrl ? undefined : 'video-msg'}>
+            <span class="video__icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            </span>
+            <span class="visually-hidden">Reprodueix: {VIDEO.titol}</span>
+          </button>
+          <figcaption class="video__caption">Vídeo FECAMM</figcaption>
+        </figure>
+        {
+          !videoUrl && (
+            <p class="video__msg" id="video-msg">
+              <Pendent text="Vídeo per allotjar (YouTube no llistat o Vimeo), amb subtítols i sense reproducció automàtica. Falta el nom de la productora." />
+            </p>
+          )
+        }
+      </div>
+    </section>
+
+    <section class="xifres" aria-label="La FECAMM en xifres">
+      <div class="wrap">
+        <dl class="xifres__list">
+          {
+            xifres.map((x) => (
+              <div>
+                <dt>{x.valor}</dt>
+                <dd>
+                  {x.etiqueta}
+                  {x.pendent && (
+                    <>
+                      <br />
+                      <Pendent text={x.pendent} />
+                    </>
+                  )}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <!-- 2. Qui som -->
+    <section class="section" id="qui-som" aria-labelledby="qui-som-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Qui som</span>
+          <h2 id="qui-som-t">{quiSom.missio.titol}</h2>
+          <p>{quiSom.missio.text}</p>
+          <Pendent text={quiSom.missio.pendent} />
+        </div>
+        <div class="grid grid--3">
+          {
+            quiSom.blocs.map((b) => (
+              <article class="card">
+                <h3>{b.titol}</h3>
+                <p>{b.text}</p>
+                <Pendent text={b.pendent} />
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Temes forts -->
+    <section class="section section--soft" id="temes" aria-labelledby="temes-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Temes forts</span>
+          <h2 id="temes-t">Els temes que ens mouen</h2>
+        </div>
+        <div class="grid grid--3">
+          {
+            temesForts.map((t) => (
+              <article class={`tema tema--${t.to}`}>
+                <h3>{t.titol}</h3>
+                <p>{t.text}</p>
+                {t.pendent && <Pendent text={t.pendent} />}
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Presència i incidència institucional (només actes fets) -->
+    <section class="section" id="presencia" aria-labelledby="presencia-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Incidència</span>
+          <h2 id="presencia-t">Presència i incidència institucional</h2>
+          <p>On hem portat la veu de les persones amb malalties minoritàries.</p>
+        </div>
+        <ol class="fets grid grid--3">
+          {
+            presencia.map(({ data: f }) => (
+              <li class="fet">
+                <time datetime={iso(f.data)}>{dataLlarga(f.data)}</time>
+                <h3>{f.lloc}</h3>
+                <p>{f.acte}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="nota">
+          Només hi surten actes fets i confirmats.
+          <Pendent text="Mapa institucional de Catalunya i Europa (dues capes: fet i previst) i data i acte de les visites que falten." />
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. Els 20 projectes -->
+    <section class="section section--soft" id="projectes" aria-labelledby="projectes-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Projectes</span>
+          <h2 id="projectes-t">Els 20 projectes</h2>
+          <p>Cada projecte tindrà la seva pàgina amb objectius, entitats implicades i com hi pots participar.</p>
+          <Pendent text="Noms i fitxes dels projectes. Al Drive n'hi ha 23 (“FECAMM - 2027 - N”) i el briefing en diu 20." />
+        </div>
+        <ol class="projectes">
+          {
+            projectes.map(({ data: p }) => (
+              <li class="projecte">
+                <span class="projecte__num">{String(p.num).padStart(2, '0')}</span>
+                {p.enllac ? (
+                  <a class="projecte__titol" href={p.enllac}>{p.titol}</a>
+                ) : (
+                  <span class="projecte__titol">{p.titol}</span>
+                )}
+                <span class="projecte__estat">{p.resum ?? 'Fitxa pendent'}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- 6. Acció: campanyes amb material per compartir -->
+    <section class="section" id="accio" aria-labelledby="accio-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Acció</span>
+          <h2 id="accio-t">Campanyes</h2>
+          <p>Comparteix-les: cada persona que se n'assabenta suma.</p>
+        </div>
+        <div class="grid grid--3">
+          {
+            campanyes.map(({ data: c }) => (
+              <article class="card campanya">
+                <h3>{c.titol}</h3>
+                <p>{c.resum}</p>
+                <button class="btn btn--ghost btn--small" type="button" data-share={c.titol}>
+                  Comparteix<span class="visually-hidden">: {c.titol}</span>
+                </button>
+              </article>
+            ))
+          }
+        </div>
+        <p class="nota" role="status" data-share-status></p>
+      </div>
+    </section>
+
+    <!-- 7. Participa i donacions -->
+    <section class="section section--soft" id="participa" aria-labelledby="participa-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Participa</span>
+          <h2 id="participa-t">Suma't a la FECAMM</h2>
+        </div>
+
+        <div class="participa">
+          <article class="card" id="fes-te-soci">
+            <h3>{participa.soci.titol}</h3>
+            <p>{participa.soci.text}</p>
+            <Pendent text={participa.soci.pendent} />
+
+            <form class="form" method="dialog" data-demo-form style="margin-top:1.25rem">
+              <div class="field">
+                <label for="soci-nom">Nom i cognoms o nom de l'entitat</label>
+                <input id="soci-nom" name="nom" autocomplete="name" required />
+              </div>
+              <div class="field">
+                <label for="soci-correu">Correu electrònic</label>
+                <input id="soci-correu" name="correu" type="email" autocomplete="email" required />
+              </div>
+              <fieldset class="field">
+                <legend>Em faig soci/a com a</legend>
+                <div class="radios">
+                  {
+                    participa.soci.tipus.map((t, i) => (
+                      <label>
+                        <input type="radio" name="tipus" value={t} required={i === 0} checked={i === 0} />
+                        {t}
+                      </label>
+                    ))
+                  }
+                </div>
+              </fieldset>
+              <div class="check">
+                <input id="soci-priv" name="privacitat" type="checkbox" required />
+                <label for="soci-priv">He llegit la <a href="/privacitat/">política de privacitat</a> i accepto que la FECAMM tracti les meves dades per gestionar l'alta.</label>
+              </div>
+              <p class="field__hint">No demanem cap dada de salut.</p>
+              <button class="btn btn--navy" type="submit">Vull ser soci/a</button>
+              <p class="form__status" role="status"></p>
+            </form>
+          </article>
+
+          <div class="grid">
+            <article class="card" id="dona">
+              <h3>{participa.donacio.titol}</h3>
+              <p>{participa.donacio.text}</p>
+              <dl class="dades-pagament">
+                <div>
+                  <dt>Bizum</dt>
+                  <dd><Pendent text="Codi Bizum per confirmar amb Tresoreria" /></dd>
+                </div>
+                <div>
+                  <dt>Transferència (IBAN)</dt>
+                  <dd><Pendent text="IBAN per confirmar amb Tresoreria" /></dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="card">
+              <h3>{participa.empreses.titol}</h3>
+              <p>{participa.empreses.text}</p>
+              <a class="btn btn--ghost btn--small" href="#contacte">Parlem-ne</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Actualitat i agenda -->
+    <section class="section" id="agenda" aria-labelledby="agenda-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Actualitat</span>
+          <h2 id="agenda-t">Agenda</h2>
+          <p>Sopars solidaris, dies mundials i actes amb entitats i empreses.</p>
+        </div>
+        <ul class="agenda">
+          {
+            actes.map((a) => (
+              <li>
+                {a.data ? <time datetime={iso(a.data)}>{dataLlarga(a.data)}</time> : null}
+                <span class="agenda__cos">
+                  <strong>{a.titol}</strong>
+                  {a.lloc && <span class="agenda__lloc">{a.lloc}</span>}
+                  {a.resum && <span class="agenda__resum">{a.resum}</span>}
+                </span>
+                {a.data && <span class="etiqueta">{a.passat ? 'Fet' : 'Previst'}</span>}
+                {a.pendent && <Pendent text={a.pendent} />}
+                {a.inscripcio && !a.passat && (
+                  <button class="btn btn--teal btn--small agenda__btn" type="button" data-apuntar={a.titol}>
+                    M'hi apunto<span class="visually-hidden">: {a.titol}</span>
+                  </button>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+
+        <!-- Inscripció a un acte: diàleg natiu, sense enviar res -->
+        <dialog class="dialeg" id="dialeg-apuntar" aria-labelledby="dialeg-t">
+          <form class="form" method="dialog" data-demo-form data-tancar>
+            <h2 id="dialeg-t">M'hi apunto</h2>
+            <p class="dialeg__acte" data-acte></p>
+            <input type="hidden" name="acte" />
+            <div class="field">
+              <label for="ap-nom">Nom</label>
+              <input id="ap-nom" name="nom" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="ap-correu">Correu electrònic</label>
+              <input id="ap-correu" name="correu" type="email" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="ap-persones">Quantes persones veniu?</label>
+              <input id="ap-persones" name="persones" type="number" min="1" max="10" value="1" required />
+            </div>
+            <div class="check">
+              <input id="ap-priv" name="privacitat" type="checkbox" required />
+              <label for="ap-priv">Accepto la <a href="/privacitat/">política de privacitat</a>.</label>
+            </div>
+            <div class="dialeg__botons">
+              <button class="btn btn--navy" type="submit">Confirma</button>
+              <button class="btn btn--ghost" type="button" data-tanca>Cancel·la</button>
+            </div>
+            <p class="form__status" role="status"></p>
+          </form>
+        </dialog>
+      </div>
+    </section>
+
+    <!-- 9. Xarxes i comunitats -->
+    <section class="section section--soft" id="comunitats" aria-labelledby="comunitats-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Comunitat</span>
+          <h2 id="comunitats-t">Xarxes i comunitats</h2>
+          <p>Grups de WhatsApp per temes i per territori, per compartir recursos i no sentir-se sol.</p>
+          <Pendent text="Llista de grups de WhatsApp i enllaços d'invitació (sense telèfons personals)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Preguntes freqüents: mòdul propi, sense IA ni dades mèdiques (secció 6 del briefing) -->
+    <section class="section" id="preguntes" aria-labelledby="preguntes-t">
+      <div class="wrap">
+        <div class="section__head">
+          <span class="eyebrow">Tens dubtes?</span>
+          <h2 id="preguntes-t">Preguntes freqüents</h2>
+          <p>
+            Respostes ràpides sobre la federació. No donem consells mèdics ni recollim dades de salut.
+          </p>
+        </div>
+        <div class="faq">
+          <div class="field faq__search">
+            <label for="faq-cerca">Cerca una pregunta</label>
+            <input id="faq-cerca" type="search" autocomplete="off" placeholder="Per exemple: donació" />
+          </div>
+          {
+            preguntes.map((q) => (
+              <details data-faq>
+                <summary>{q.p}</summary>
+                <p>{q.r}</p>
+              </details>
+            ))
+          }
+          <p class="faq__buit" role="status" data-faq-buit></p>
+          <p class="nota">
+            Fonts fiables:
+            {
+              fonts.map((f, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={f.url} rel="noopener">{f.nom}</a>
+                </>
+              ))
+            }
+            {' '}i el Canal Salut de la Generalitat.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Federa't -->
+    <section class="section section--soft" aria-labelledby="federat-t" style="padding-block:2.5rem">
+      <div class="wrap federat">
+        <div>
+          <h2 id="federat-t">Federa't: connecta i comparteix serveis</h2>
+          <p style="margin:0.5rem 0 0">La teva entitat, amb més veu i més recursos.</p>
+        </div>
+        <a class="btn btn--teal" href="#contacte">Vull federar la meva entitat</a>
+      </div>
+    </section>
+
+    <!-- 10. Contacte -->
+    <section class="section" id="contacte" aria-labelledby="contacte-t">
+      <div class="wrap participa">
+        <div>
+          <span class="eyebrow">Contacte</span>
+          <h2 id="contacte-t">Parlem</h2>
+          <p>Escriu-nos i et respondrem com més aviat millor.</p>
+          <dl class="dades-pagament">
+            <div><dt>Correu</dt><dd><Pendent text="Correu de contacte (a la web de prova no hi van dades reals)" /></dd></div>
+            <div><dt>Telèfon</dt><dd><Pendent text="Telèfon de contacte" /></dd></div>
+          </dl>
+        </div>
+
+        <form class="form card" method="dialog" data-demo-form>
+          <div class="field">
+            <label for="c-nom">Nom</label>
+            <input id="c-nom" name="nom" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="c-correu">Correu electrònic</label>
+            <input id="c-correu" name="correu" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="c-msg">Missatge</label>
+            <textarea id="c-msg" name="missatge" required aria-describedby="c-msg-hint"></textarea>
+            <span class="field__hint" id="c-msg-hint">Si us plau, no hi escriguis dades de salut.</span>
+          </div>
+          <div class="check">
+            <input id="c-priv" name="privacitat" type="checkbox" required />
+            <label for="c-priv">Accepto la <a href="/privacitat/">política de privacitat</a>.</label>
+          </div>
+          <button class="btn btn--navy" type="submit">Envia</button>
+          <p class="form__status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<script>
+  // Vídeo: si hi ha enllaç (src/config/video.ts), el botó el substitueix pel reproductor.
+  // Si no n'hi ha, porta al missatge [PENDENT].
+  document.querySelector<HTMLButtonElement>('.video__play')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    if (btn.dataset.embed) {
+      const iframe = document.createElement('iframe');
+      iframe.src = btn.dataset.embed;
+      iframe.title = btn.dataset.titol ?? 'Vídeo';
+      iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = 'video__frame';
+      btn.closest('.video')?.replaceChildren(iframe);
+      iframe.focus();
+      return;
+    }
+    const msg = document.getElementById('video-msg');
+    msg?.scrollIntoView({ block: 'center' });
+    msg?.animate([{ background: '#fff3c4' }, { background: 'transparent' }], { duration: 1200 });
+  });
+
+  // Compartir campanyes: menú del mòbil (WhatsApp, etc.) o, si no n'hi ha, copia l'enllaç.
+  const shareStatus = document.querySelector<HTMLElement>('[data-share-status]');
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const title = `${btn.dataset.share} · FECAMM`;
+      const url = `${location.origin}${location.pathname}#accio`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title, url });
+        } else {
+          await navigator.clipboard.writeText(`${title} ${url}`);
+          if (shareStatus) shareStatus.textContent = `Enllaç de “${btn.dataset.share}” copiat.`;
+        }
+      } catch {
+        /* l'usuari ha cancel·lat */
+      }
+    });
+  });
+
+  // Formularis de prova: method="dialog" fa que el navegador no enviï res enlloc.
+  document.querySelectorAll<HTMLFormElement>('[data-demo-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('.form__status');
+      if (status) status.textContent = 'Formulari de prova: no s’ha enviat cap dada. Gràcies per provar-lo!';
+      form.reset();
+    });
+  });
+
+  // Inscripció a actes de l'agenda: obre el diàleg amb el nom de l'acte.
+  const dialeg = document.getElementById('dialeg-apuntar') as HTMLDialogElement | null;
+  if (dialeg) {
+    const nomActe = dialeg.querySelector<HTMLElement>('[data-acte]');
+    const camp = dialeg.querySelector<HTMLInputElement>('input[name="acte"]');
+    const estat = dialeg.querySelector<HTMLElement>('.form__status');
+    document.querySelectorAll<HTMLButtonElement>('[data-apuntar]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const acte = btn.dataset.apuntar ?? '';
+        if (nomActe) nomActe.textContent = acte;
+        if (camp) camp.value = acte;
+        if (estat) estat.textContent = '';
+        dialeg.showModal();
+      });
+    });
+    dialeg.querySelector('[data-tanca]')?.addEventListener('click', () => dialeg.close());
+    // Clic fora del quadre: també tanca
+    dialeg.addEventListener('click', (e) => {
+      if (e.target === dialeg) dialeg.close();
+    });
+  }
+
+  // Cercador de preguntes freqüents
+  const cerca = document.getElementById('faq-cerca') as HTMLInputElement | null;
+  const items = [...document.querySelectorAll<HTMLDetailsElement>('[data-faq]')];
+  const buit = document.querySelector<HTMLElement>('[data-faq-buit]');
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  cerca?.addEventListener('input', () => {
+    const q = norm(cerca.value.trim());
+    let visibles = 0;
+    for (const d of items) {
+      const match = !q || norm(d.textContent ?? '').includes(q);
+      d.hidden = !match;
+      if (match) visibles++;
+      d.open = Boolean(q) && match && visibles === 1;
+    }
+    if (buit) buit.textContent = visibles ? '' : 'No hem trobat cap pregunta. Escriu-nos des de Contacte.';
+  });
+</script>

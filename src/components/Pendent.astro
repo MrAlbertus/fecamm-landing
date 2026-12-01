@@ -1,0 +1,10 @@
+---
+// Marca visible per a tot el que encara no està confirmat o no es pot publicar
+// en una web de prova (briefing: "marcar [PENDENT] on falta confirmar").
+interface Props {
+  text?: string;
+}
+const { text } = Astro.props;
+---
+
+<span class="pendent"><b>[PENDENT]</b>{text && <span>{text}</span>}</span>

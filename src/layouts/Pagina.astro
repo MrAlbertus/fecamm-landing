@@ -1,0 +1,27 @@
+---
+// Pàgines interiors (legal): mateixa capçalera i peu que la landing.
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<Base title={`${title} · FECAMM`} description={description}>
+  <Header home={false} />
+  <main id="contingut" class="section">
+    <article class="wrap legal">
+      <h1>{title}</h1>
+      <p class="esborrany">
+        <strong>[PENDENT] Esborrany pendent de revisió legal.</strong> Text de mostra per a la web de prova: les
+        dades de l'entitat i els terminis s'han de confirmar amb el suport legal de la FECAMM (tasca 12 del briefing).
+      </p>
+      <slot />
+    </article>
+  </main>
+  <Footer />
+</Base>

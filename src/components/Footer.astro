@@ -1,0 +1,35 @@
+---
+import Logo from './Logo.astro';
+import Pendent from './Pendent.astro';
+import { site } from '../data/contingut';
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <a class="logo" href="/#inici" style="color:#fff">
+          <Logo />
+          <span>{site.sigles}</span>
+        </a>
+        <p style="margin-top:0.75rem">{site.nom}</p>
+        <p>Amb la Fundació Patient73. <Pendent text="Enllaç a la web de Patient73" /></p>
+      </div>
+      <div>
+        <h2>Xarxes</h2>
+        <Pendent text="Perfils oficials a xarxes socials" />
+      </div>
+      <div>
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="/avis-legal/">Avís legal</a></li>
+          <li><a href="/privacitat/">Política de privacitat</a></li>
+          <li><a href="/cookies/">Política de galetes</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer__legal">
+      Web de prova feta com a exercici de pràctiques. No és la web oficial de la FECAMM i no està indexada.
+    </p>
+  </div>
+</footer>

@@ -1,0 +1,16 @@
+# Proposta de robots.txt per a la web real (secció 7 del briefing). No s'usa a la web de prova.
+# Robots de cerca (també els dels assistents d'IA que citen fonts): permesos.
+# Robots que només recullen dades per entrenar models: decisió de la FECAMM.
+
+User-agent: *
+Allow: /
+
+# Cerca de ChatGPT (mostra i enllaça la web a les respostes)
+User-agent: OAI-SearchBot
+Allow: /
+
+# Entrenament de models d'OpenAI. Canviar a "Disallow: /" si la FECAMM no ho vol.
+User-agent: GPTBot
+Allow: /
+
+Sitemap: https://[PENDENT: domini definitiu]/sitemap.xml
