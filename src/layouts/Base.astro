@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/figtree';
 import '../styles/global.css';
+import '../styles/moviment.css';
 import { site } from '../data/contingut';
 
 interface Props {
@@ -69,10 +70,6 @@ const jsonLd = {
   </head>
   <body>
     <a class="skip-link" href="#contingut">Salta al contingut</a>
-    <p class="avis-prova">
-      <strong>Web de prova, no oficial.</strong> Exercici de pràctiques: no és la web de la FECAMM i els
-      formularis no envien cap dada.
-    </p>
     <slot />
   </body>
 </html>

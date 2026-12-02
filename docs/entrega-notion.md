@@ -1,6 +1,6 @@
 # Landing FECAMM: proyecto de formación
 
-> **Web de prova, no oficial.** Ejercicio de aprendizaje: no tiene relación con la Federació Catalana de Malalties Minoritàries ni sustituye a fecamm.org. Lo que falta confirmar sale con la etiqueta [PENDENT] y no hay ningún dato real de contacto, bancario ni de salud.
+> **Propuesta de diseño, no oficial.** Ejercicio de aprendizaje: no sustituye a fecamm.org. No hay ningún dato real de contacto, bancario ni de salud; lo que falta confirmar está anotado en el código y, en las páginas legales, con la etiqueta [PENDENT].
 
 ## Links
 
@@ -60,13 +60,14 @@ Medido en la landing y en `/privacitat/`, en móvil y en escritorio:
 
 - **Opción A (Astro) frente a B (WordPress):** sin base de datos ni plugins que mantener, gratis, rápida y se puede alojar en cualquier servidor de la UE. Lo que se pierde, que es un panel conocido, lo cubre Sveltia CMS.
 - **Seguir la maqueta (sección 12)** cuando el orden de bloques no coincidía con la sección 4.
-- **[PENDENT] visible en lugar de inventar datos:** contacto, Bizum, IBAN, cuotas, grupos de WhatsApp, logo, vídeo y mapas.
+- **No inventar datos:** contacto, Bizum, IBAN, grupos de WhatsApp, logo y mapas no salen o salen como "Properament". En la primera versión iban con [PENDENT] visible; en la segunda los quité a petición de Jose para que la FECAMM vea algo parecido a la web final.
+- **Segunda versión con más diseño y movimiento, como FEDERG:** entrada con el lema animado, anillos del logo, cifras con contador, entradas al hacer scroll y cinta animada. Sin librerías, con botón de pausa y respetando "reducir movimiento".
 - **Chatbot como módulo propio de preguntas frecuentes,** sin IA ni datos médicos. Una herramienta externa queda para cuando la FECAMM decida y haya contrato de tratamiento de datos en la UE.
 - **Vídeo que solo se carga al pulsar** (YouTube en modo sin cookies o Vimeo). Basta con poner el identificador en un archivo de configuración.
 
 ## Limitaciones conocidas
 
-- El vídeo es un marcador: el real es privado y no se publica.
+- El vídeo es el tráiler que la FECAMM ya tiene en YouTube; el nuevo es privado y se cambiará cuando lo pasen.
 - Los formularios (socio/a, contacto, inscripción) no envían datos.
 - **Acceso al editor:** de momento se entra con un token de GitHub. Para alguien no técnico habría que montar el acceso OAuth (como el Worker de FEDERG).
 - **Agenda:** "Fet"/"Previst" se calcula al publicar, así que haría falta reconstruir la web cada día.

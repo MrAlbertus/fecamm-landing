@@ -1,0 +1,764 @@
+---
+// Entrada de la landing: panell blau amb el nom complet, el lema que va canviant (amb una icona
+// i un color per frase), els anells del logo de fons i el vídeo a la dreta. A sota, la tira de xifres.
+// Mateixa idea que l'entrada de FEDERG, adaptada a la marca de la FECAMM.
+// Tota l'animació s'atura amb el botó de pausa, amb la pestanya amagada i amb "reduir moviment".
+import Pendent from './Pendent.astro';
+import { site, xifres } from '../data/contingut';
+import { VIDEO, urlInsercio } from '../config/video';
+
+const videoUrl = urlInsercio();
+
+// Colors de text sobre el blau (#14286b): tots per sobre de 6,5:1
+const frases = [
+  { verb: 'Connectem', resta: 'persones.', tint: '#5fd6d0', to: 'teal', icona: 'anells' },
+  { verb: 'Impulsem', resta: 'solucions.', tint: '#ffd75e', to: 'groc', icona: 'espurna' },
+  { verb: 'Donem', resta: 'veu.', tint: '#8fb0ff', to: 'blau', icona: 'bafarada' },
+  { verb: 'Acompanyem', resta: 'famílies.', tint: '#ff9e8f', to: 'coral', icona: 'cor' },
+];
+
+// Xifres que es poden comptar (11.500+, 20); la resta es mostren tal qual
+const xifra = (v: string) => {
+  const m = v.match(/^([\d.]+)(\+?)$/);
+  return m ? { num: Number(m[1].replace(/\./g, '')), sufix: m[2] } : null;
+};
+---
+
+<section class="hero" id="inici" aria-labelledby="titol" data-hero>
+  <!-- Filtres compartits: donen a les icones l'aspecte "inflat" -->
+  <svg class="hero__defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="puff" filterUnits="userSpaceOnUse" x="-15" y="-15" width="130" height="140" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur"></feGaussianBlur>
+        <feDiffuseLighting in="blur" surfaceScale="8" diffuseConstant="1.1" lighting-color="#fff" result="diff">
+          <feDistantLight azimuth="225" elevation="50"></feDistantLight>
+        </feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.12" result="shade"></feComposite>
+        <feSpecularLighting in="blur" surfaceScale="8" specularConstant="1.05" specularExponent="26" lighting-color="#fff" result="spec">
+          <fePointLight x="22" y="4" z="95"></fePointLight>
+        </feSpecularLighting>
+        <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"></feComposite>
+        <feComposite in="shade" in2="specIn" operator="arithmetic" k2="1" k3="0.9" result="lit"></feComposite>
+        <feComposite in="lit" in2="SourceAlpha" operator="in" result="body"></feComposite>
+        <feOffset in="blur" dy="7" result="off"></feOffset>
+        <feFlood flood-color="#050c26" flood-opacity="0.4"></feFlood>
+        <feComposite in2="off" operator="in" result="shadow"></feComposite>
+        <feMerge>
+          <feMergeNode in="shadow"></feMergeNode>
+          <feMergeNode in="body"></feMergeNode>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="hero__panel">
+    <div class="hero__layers" aria-hidden="true">
+      {frases.map((f, i) => <div class={`hero__layer hero__layer--${f.to}`} data-layer={i} />)}
+    </div>
+
+    <!-- Els dos anells del logo, en gran: es dibuixen en carregar i giren molt a poc a poc -->
+    <svg class="hero__rings" viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+      <g class="hero__ring hero__ring--a">
+        <circle cx="85" cy="75" r="58" pathLength="1" />
+        <circle class="hero__orbit" cx="85" cy="17" r="3.2" />
+      </g>
+      <g class="hero__ring hero__ring--b">
+        <circle cx="155" cy="75" r="58" pathLength="1" />
+        <circle class="hero__orbit" cx="155" cy="133" r="3.2" />
+      </g>
+    </svg>
+
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <span class="hero__eyebrow">Federació · Catalunya</span>
+        <h1 id="titol">{site.nom}</h1>
+
+        <p class="hero__rotator">
+          <span class="visually-hidden">{site.lema}</span>
+          <span class="hero__slot" aria-hidden="true">
+            {
+              frases.map((f, i) => (
+                <span class:list={['hero__frase', { 'is-on': i === 0 }]} data-frase={i} style={`--tint:${f.tint}`}>
+                  <span class="hero__icon">
+                    {f.icona === 'anells' && (
+                      <svg viewBox="0 0 100 100">
+                        <g filter="url(#puff)" fill="none" stroke="currentColor" stroke-width="13">
+                          <circle cx="36" cy="50" r="24" />
+                          <circle cx="64" cy="50" r="24" />
+                        </g>
+                      </svg>
+                    )}
+                    {f.icona === 'espurna' && (
+                      <svg viewBox="0 0 100 100">
+                        <path filter="url(#puff)" fill="currentColor" d="M48 10c3 23 12 33 34 37-22 4-31 14-34 37-3-23-12-33-34-37 22-4 31-14 34-37Z" />
+                        <circle filter="url(#puff)" fill="currentColor" cx="81" cy="19" r="7.5" />
+                        <circle filter="url(#puff)" fill="currentColor" cx="80" cy="80" r="5.5" />
+                      </svg>
+                    )}
+                    {f.icona === 'bafarada' && (
+                      <svg viewBox="0 0 100 100">
+                        <path
+                          filter="url(#puff)"
+                          fill="currentColor"
+                          d="M50 14c22 0 38 13 38 31S72 76 50 76c-4 0-8-.4-11.6-1.3L22 86c-2 1.3-4.4-.6-3.6-2.9l4.4-12.4C16 64.6 12 55.3 12 45c0-18 16-31 38-31Z"
+                        />
+                      </svg>
+                    )}
+                    {f.icona === 'cor' && (
+                      <svg viewBox="0 0 100 100">
+                        <path
+                          filter="url(#puff)"
+                          fill="currentColor"
+                          d="M50 86C24 68 12 54 12 38c0-12 9-22 21-22 8 0 13 4 17 10 4-6 9-10 17-10 12 0 21 10 21 22 0 16-12 30-38 48Z"
+                        />
+                      </svg>
+                    )}
+                  </span>
+                  <span><span class="hero__verb">{f.verb}</span> {f.resta}</span>
+                </span>
+              ))
+            }
+          </span>
+        </p>
+
+        <p class="hero__lead">{site.descripcio}</p>
+
+        <div class="hero__cta">
+          <a class="btn btn--light" href="#fes-te-soci">Fes-te soci/a</a>
+          <a class="btn btn--outline-light" href="#participa">Vull ajudar</a>
+        </div>
+
+        <button class="hero__pause" type="button" aria-pressed="false" data-pausa hidden>
+          <span class="hero__pause-icon" aria-hidden="true"></span>
+          <span data-pausa-text>Atura les animacions</span>
+        </button>
+      </div>
+
+      <div class="hero__media">
+        <figure class="video" data-tilt>
+          <button class="video__play" type="button" data-embed={videoUrl} data-titol={VIDEO.titol} aria-describedby={videoUrl ? undefined : 'video-msg'}>
+            <svg class="video__rings" viewBox="0 0 240 150" aria-hidden="true">
+              <circle cx="85" cy="75" r="50" />
+              <circle cx="155" cy="75" r="50" />
+            </svg>
+            <span class="video__icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+            </span>
+            <span class="visually-hidden">Reprodueix: {VIDEO.titol}</span>
+          </button>
+          <figcaption class="video__caption">{VIDEO.titol}</figcaption>
+        </figure>
+        {
+          !videoUrl && (
+            <p class="video__msg" id="video-msg">
+              <Pendent text="Vídeo per allotjar (YouTube no llistat o Vimeo), amb subtítols i sense reproducció automàtica. Falta el nom de la productora." />
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Tira de xifres amb la "pestanya" que entra al panell, com a FEDERG -->
+  <div class="hero__strip">
+    <svg class="hero__notch" viewBox="0 0 1440 62" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 62 H1062 C1092 62 1098 54 1116 34 C1138 9 1146 1 1178 1 H1440 V62 Z"></path>
+    </svg>
+    <a class="hero__scroll" href="#qui-som">↓ Descobreix-nos</a>
+
+    <div class="wrap">
+      <dl class="xifres" aria-label="La FECAMM en xifres">
+        {
+          xifres.map((x) => {
+            const n = xifra(x.valor);
+            return (
+              <div class="xifra">
+                <dt>{x.etiqueta}</dt>
+                <dd>
+                  {n ? (
+                    <>
+                      <span class="visually-hidden">{x.valor}</span>
+                      <span aria-hidden="true" data-compta={n.num} data-sufix={n.sufix}>
+                        {x.valor}
+                      </span>
+                    </>
+                  ) : (
+                    x.valor
+                  )}
+                </dd>
+              </div>
+            );
+          })
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    background: var(--bg);
+  }
+
+  .hero__defs {
+    position: absolute;
+  }
+
+  /* ---------- Panell ---------- */
+  .hero__panel {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(4.5rem, 3rem + 5vw, 7rem);
+    background: var(--navy);
+    color: #fff;
+  }
+
+  .hero__layers,
+  .hero__layer {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  /* Cada frase il·lumina el panell amb el seu color */
+  .hero__layer {
+    --glow: 24 168 163;
+    --a: 55%;
+    opacity: 0;
+    background:
+      radial-gradient(55% 70% at 88% 70%, rgb(var(--glow) / var(--a)), transparent 70%),
+      radial-gradient(45% 60% at 20% 110%, rgb(var(--glow) / calc(var(--a) / 2)), transparent 70%),
+      radial-gradient(40% 50% at 0% 0%, rgb(35 80 196 / 35%), transparent 70%);
+    transition: opacity 1.1s ease;
+    animation: deriva 18s ease-in-out infinite alternate;
+  }
+  .hero__layer[data-layer='0'] {
+    opacity: 1;
+  }
+  .hero__layer--groc {
+    --glow: 255 200 60;
+    --a: 26%;
+  }
+  .hero__layer--blau {
+    --glow: 70 120 255;
+    --a: 60%;
+  }
+  .hero__layer--coral {
+    --glow: 255 120 100;
+    --a: 32%;
+  }
+  .hero__layer.is-on {
+    opacity: 1;
+  }
+  .hero__layer.is-off {
+    opacity: 0;
+  }
+
+  @keyframes deriva {
+    from {
+      transform: translate(-2%, 1%) scale(1.08);
+    }
+    to {
+      transform: translate(2%, -1.5%) scale(1.08);
+    }
+  }
+
+  /* Gra de pel·lícula */
+  .hero__panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.28;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- Anells del logo ---------- */
+  .hero__rings {
+    position: absolute;
+    z-index: -1;
+    right: -18%;
+    bottom: -30%;
+    width: min(150vw, 70rem);
+    max-width: none;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .hero__ring {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+  }
+  .hero__ring circle:first-child {
+    fill: none;
+    stroke-width: 12;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: dibuixa 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+  }
+  .hero__ring--a circle:first-child {
+    stroke: rgb(95 214 208 / 30%);
+  }
+  .hero__ring--b circle:first-child {
+    stroke: rgb(143 176 255 / 26%);
+    animation-delay: 0.5s;
+  }
+  .hero__ring--a {
+    transform-origin: 85px 75px;
+    animation: gira 60s linear infinite;
+  }
+  .hero__ring--b {
+    transform-origin: 155px 75px;
+    animation: gira 75s linear infinite reverse;
+  }
+  .hero__orbit {
+    fill: #fff;
+    filter: drop-shadow(0 0 4px #fff);
+    opacity: 0.85;
+  }
+
+  @keyframes dibuixa {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes gira {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* ---------- Text ---------- */
+  .hero__grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    color: #7fe3de;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .hero__eyebrow::before {
+    content: '';
+    width: 2rem;
+    height: 2px;
+    background: currentColor;
+  }
+
+  h1 {
+    max-width: 17ch;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(2.4rem, 1.1rem + 3.9vw, 4.75rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .hero__rotator {
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.45rem, 0.9rem + 2.2vw, 2.75rem);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .hero__slot {
+    position: relative;
+    display: block;
+    height: 1.25em;
+  }
+  .hero__frase {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    height: 1.25em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(0.45em) scale(0.97);
+    filter: blur(8px);
+    transition:
+      opacity 0.55s ease,
+      transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 0.55s ease;
+  }
+  .hero__frase.is-on {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .hero__frase.is-out {
+    opacity: 0;
+    transform: translateY(-0.35em) scale(0.98);
+    filter: blur(6px);
+    transition-duration: 0.4s;
+  }
+  .hero__verb {
+    color: var(--tint);
+  }
+
+  .hero__icon {
+    flex: none;
+    width: 1.2em;
+    height: 1.2em;
+    color: var(--tint);
+    transform: rotate(-14deg) scale(0.7);
+    transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.05s;
+  }
+  .is-on .hero__icon {
+    transform: none;
+  }
+  .hero__icon svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    animation: sura 3.4s ease-in-out infinite;
+  }
+  @keyframes sura {
+    50% {
+      translate: 0 -0.06em;
+      rotate: 4deg;
+    }
+  }
+
+  .hero__lead {
+    max-width: 36rem;
+    margin: 1.25rem 0 0;
+    color: #d4dcf3;
+    font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+  }
+
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .hero__pause {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    margin-top: 1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #d4dcf3;
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .hero__pause[hidden] {
+    display: none;
+  }
+  .hero__pause:hover {
+    color: #fff;
+  }
+  .hero__pause:focus-visible {
+    outline-color: #fff;
+  }
+  .hero__pause-icon {
+    width: 0.7em;
+    height: 0.8em;
+    border-inline: 0.22em solid currentColor;
+  }
+  .hero__pause[aria-pressed='true'] .hero__pause-icon {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0.4em 0 0.4em 0.7em;
+    border-color: transparent transparent transparent currentColor;
+  }
+
+  /* ---------- Vídeo ---------- */
+  .hero__media {
+    perspective: 1200px;
+  }
+  .hero__media :global(.video) {
+    margin: 0;
+    border: 1px solid rgb(255 255 255 / 18%);
+    background:
+      radial-gradient(70% 80% at 80% 10%, rgb(24 168 163 / 70%), transparent 60%),
+      radial-gradient(60% 70% at 10% 100%, rgb(35 80 196 / 80%), transparent 70%),
+      var(--navy-2);
+    box-shadow:
+      0 30px 80px -20px rgb(0 0 0 / 55%),
+      inset 0 1px 0 rgb(255 255 255 / 15%);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.4s ease-out;
+  }
+  .video__rings {
+    position: absolute;
+    inset: 12% 8%;
+    width: 84%;
+    height: 76%;
+    fill: none;
+    stroke-width: 2;
+    pointer-events: none;
+  }
+  .video__rings circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: batec 4s ease-in-out infinite;
+  }
+  .video__rings circle:first-child {
+    stroke: rgb(127 227 222 / 45%);
+  }
+  .video__rings circle:last-child {
+    stroke: rgb(143 176 255 / 45%);
+    animation-delay: -2s;
+  }
+  @keyframes batec {
+    50% {
+      scale: 1.08;
+      opacity: 0.5;
+    }
+  }
+  .hero__media :global(.video__icon) {
+    position: relative;
+  }
+  .hero__media :global(.video__icon)::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
+    border: 2px solid rgb(255 255 255 / 60%);
+    border-radius: 50%;
+    animation: ona 2.4s ease-out infinite;
+  }
+  @keyframes ona {
+    from {
+      scale: 0.9;
+      opacity: 1;
+    }
+    to {
+      scale: 1.5;
+      opacity: 0;
+    }
+  }
+  .video__msg {
+    margin: 0.75rem 0 0;
+  }
+
+  /* ---------- Tira de xifres ---------- */
+  .hero__strip {
+    position: relative;
+    z-index: 1;
+    background: var(--bg);
+  }
+  .hero__notch {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    width: 100%;
+    max-width: none;
+    height: clamp(2rem, 4.3vw, 3.9rem);
+    margin-bottom: -1px;
+    fill: var(--bg);
+  }
+  .hero__scroll {
+    position: absolute;
+    right: var(--gutter);
+    bottom: calc(100% + 0.6rem);
+    display: none;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .hero__scroll:hover {
+    color: var(--navy);
+  }
+
+  .xifres {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.75rem 1.25rem;
+    margin: 0;
+    padding-block: 1.75rem 2.5rem;
+  }
+  .xifra {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+  .xifra dd {
+    margin: 0;
+    color: var(--navy);
+    font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+  .xifra:first-child dd {
+    background: linear-gradient(100deg, var(--teal), var(--blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .xifra dt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 48rem) {
+    .xifres {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .hero__scroll {
+      display: block;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero__panel {
+      display: flex;
+      align-items: center;
+      min-height: min(calc(100svh - 7rem), 54rem);
+    }
+    .hero__grid {
+      grid-template-columns: 1.15fr 1fr;
+      gap: clamp(2.5rem, 5vw, 6rem);
+    }
+    .hero__rings {
+      right: -6%;
+      bottom: -28%;
+      width: min(72vw, 72rem);
+    }
+  }
+
+  /* Pausa (botó) o pestanya amagada: tot quiet */
+  .hero.is-paused *,
+  .hero.is-paused *::before,
+  .hero.is-paused *::after {
+    animation-play-state: paused !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__ring circle:first-child {
+      stroke-dashoffset: 0;
+    }
+    .hero__frase,
+    .hero__icon {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const frases = [...hero.querySelectorAll<HTMLElement>('[data-frase]')];
+    const capes = [...hero.querySelectorAll<HTMLElement>('[data-layer]')];
+    const boto = hero.querySelector<HTMLButtonElement>('[data-pausa]')!;
+    const botoText = boto.querySelector<HTMLElement>('[data-pausa-text]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const TEMPS = 2800; // ms per frase
+
+    let actual = 0;
+    let timer = 0;
+    let pausat = false;
+    let visible = true;
+
+    const mostra = (seg: number) => {
+      frases[actual].classList.remove('is-on');
+      frases[actual].classList.add('is-out');
+      capes[actual].classList.remove('is-on');
+      capes[actual].classList.add('is-off');
+      const sortint = frases[actual];
+      setTimeout(() => sortint.classList.remove('is-out'), 450);
+      actual = seg;
+      frases[actual].classList.add('is-on');
+      capes[actual].classList.remove('is-off');
+      capes[actual].classList.add('is-on');
+    };
+
+    const actualitza = () => {
+      const quiet = reduce.matches || pausat || !visible || document.hidden;
+      hero.classList.toggle('is-paused', pausat || !visible || document.hidden);
+      boto.hidden = reduce.matches;
+      clearInterval(timer);
+      timer = 0;
+      if (reduce.matches && actual !== 0) mostra(0);
+      if (!quiet) timer = window.setInterval(() => mostra((actual + 1) % frases.length), TEMPS);
+    };
+
+    boto.addEventListener('click', () => {
+      pausat = !pausat;
+      boto.setAttribute('aria-pressed', String(pausat));
+      botoText.textContent = pausat ? 'Reprèn les animacions' : 'Atura les animacions';
+      document.documentElement.classList.toggle('is-paused', pausat);
+      actualitza();
+    });
+    document.addEventListener('visibilitychange', actualitza);
+    reduce.addEventListener('change', actualitza);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      actualitza();
+    }).observe(hero.querySelector('.hero__panel')!);
+    actualitza();
+
+    // Comptadors de les xifres: pugen quan la tira entra a la pantalla
+    const fmt = new Intl.NumberFormat('ca');
+    const comptadors = [...hero.querySelectorAll<HTMLElement>('[data-compta]')];
+    if (!reduce.matches && comptadors.length) {
+      const io = new IntersectionObserver(
+        (entrades) => {
+          for (const e of entrades) {
+            if (!e.isIntersecting) continue;
+            io.unobserve(e.target);
+            const el = e.target as HTMLElement;
+            const final = Number(el.dataset.compta);
+            const sufix = el.dataset.sufix ?? '';
+            const t0 = performance.now();
+            const durada = 1600;
+            const pas = (t: number) => {
+              const p = Math.min(1, (t - t0) / durada);
+              const v = Math.round(final * (1 - (1 - p) ** 4));
+              el.textContent = fmt.format(v) + (p === 1 ? sufix : '');
+              if (p < 1) requestAnimationFrame(pas);
+            };
+            requestAnimationFrame(pas);
+          }
+        },
+        { threshold: 0.6 },
+      );
+      comptadors.forEach((c) => io.observe(c));
+    }
+
+    // El vídeo s'inclina una mica seguint el ratolí
+    const video = hero.querySelector<HTMLElement>('[data-tilt]');
+    if (video && window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce.matches) {
+      video.addEventListener('pointermove', (e) => {
+        const r = video.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        video.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`);
+        video.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+      });
+      video.addEventListener('pointerleave', () => {
+        video.style.removeProperty('--rx');
+        video.style.removeProperty('--ry');
+      });
+    }
+  }
+</script>

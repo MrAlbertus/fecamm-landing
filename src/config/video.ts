@@ -1,15 +1,15 @@
 // Vídeo central de la landing.
 //
-// El vídeo real (FECAMM_spot_V1) és privat i no es publica a la web de prova (límit de
-// l'exercici). Quan la FECAMM el pugi a YouTube (no llistat) o a Vimeo, només cal posar aquí
-// la plataforma i l'identificador, per exemple { plataforma: 'youtube', id: 'dQw4w9WgXcQ' }.
+// De moment es mostra un vídeo que la FECAMM ja té publicat al seu canal de YouTube
+// (Trailer FECAMM: historias no tan raras), perquè es vegi com quedarà. El vídeo nou
+// (FECAMM_spot_V1) encara és privat: quan el pugin, només cal canviar aquí la plataforma i l'id.
 //
 // El vídeo no es carrega fins que es prem el botó (no hi ha reproducció automàtica ni
 // galetes abans del clic). YouTube es carrega des de youtube-nocookie.com.
 export const VIDEO: { plataforma: 'youtube' | 'vimeo' | null; id: string; titol: string } = {
-  plataforma: null,
-  id: '',
-  titol: 'Vídeo de la FECAMM',
+  plataforma: 'youtube',
+  id: 'esVsSWZyFPM',
+  titol: 'Tràiler FECAMM: historias no tan raras',
 };
 
 export function urlInsercio(v = VIDEO): string | null {

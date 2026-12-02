@@ -1,0 +1,322 @@
+/* =====================================================================
+   Moviment i detalls gràfics (en la línia de FEDERG / motionsites)
+   - Entrades lligades al scroll amb CSS (animation-timeline: view()), sense JS.
+     Als navegadors que no ho suporten, el contingut es veu quiet i complet.
+   - Amb "reduir moviment", la regla de global.css ho desactiva tot.
+   - El botó de pausa de l'entrada afegeix .is-paused a <html> i atura les animacions en bucle.
+   ===================================================================== */
+
+/* Capçalera: ombra quan es fa scroll */
+@supports (animation-timeline: scroll()) {
+  .header {
+    animation: capcalera linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+}
+@keyframes capcalera {
+  to {
+    box-shadow: 0 8px 30px rgb(13 27 77 / 10%);
+    border-bottom-color: transparent;
+  }
+}
+
+/* Etiqueta de secció amb dos anells petits, com el logo */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.eyebrow::before {
+  content: '';
+  flex: none;
+  width: 1.5rem;
+  height: 0.85rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 28'%3E%3Ccircle cx='15' cy='14' r='10' fill='none' stroke='%2318a8a3' stroke-width='5'/%3E%3Ccircle cx='33' cy='14' r='10' fill='none' stroke='%232350c4' stroke-width='5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Entrades en fer scroll */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section__head,
+    .card,
+    .tema,
+    .fet,
+    .projecte,
+    .agenda li,
+    .faq details,
+    .federat {
+      animation: entra linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 55%;
+    }
+    /* Esglaonat: cada element d'una fila arriba una mica després */
+    .grid > :nth-child(3n + 2),
+    .projectes > :nth-child(5n + 2) {
+      animation-range: entry 10% entry 62%;
+    }
+    .grid > :nth-child(3n + 3),
+    .projectes > :nth-child(5n + 3) {
+      animation-range: entry 15% entry 70%;
+    }
+    .projectes > :nth-child(5n + 4) {
+      animation-range: entry 20% entry 76%;
+    }
+    .projectes > :nth-child(5n + 5) {
+      animation-range: entry 25% entry 82%;
+    }
+  }
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.97);
+  }
+}
+
+/* Focus de llum que segueix el ratolí a les targetes (--mx i --my els posa el JS) */
+.card,
+.projecte,
+.tema {
+  position: relative;
+  isolation: isolate;
+}
+.card::after,
+.projecte::after,
+.tema::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(24 168 163 / 12%), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.tema::after {
+  z-index: 0;
+  background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 18%), transparent 60%);
+}
+.card:hover::after,
+.projecte:hover::after,
+.tema:hover::after {
+  opacity: 1;
+}
+.card,
+.projecte {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s,
+    border-color 0.35s;
+}
+.card:hover,
+.projecte:hover {
+  transform: translateY(-4px);
+  border-color: rgb(24 168 163 / 45%);
+  box-shadow: 0 18px 40px -18px rgb(13 27 77 / 30%);
+}
+/* Les targetes amb formulari no es mouen (seria estrany mentre s'escriu) */
+.card:has(form):hover,
+form.card:hover {
+  transform: none;
+}
+
+/* Temes forts: targetes de color amb número gran i una llum que es mou */
+.tema {
+  overflow: hidden;
+  min-height: 17rem;
+  padding: 2rem;
+  border-radius: calc(var(--radius) + 6px);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s;
+}
+.tema > * {
+  position: relative;
+  z-index: 1;
+}
+.tema:hover {
+  transform: translateY(-6px) rotate(-0.4deg);
+  box-shadow: 0 26px 50px -22px rgb(13 27 77 / 55%);
+}
+.tema::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  right: -30%;
+  top: -40%;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 22%), transparent 65%);
+  animation: deriva-tema 12s ease-in-out infinite alternate;
+}
+@keyframes deriva-tema {
+  to {
+    transform: translate(-25%, 35%) scale(1.2);
+  }
+}
+.tema__num {
+  display: block;
+  margin-bottom: 1.5rem;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 80%);
+}
+.tema--teal {
+  background: linear-gradient(145deg, #0d8f8c, var(--teal) 55%, #075f61);
+}
+.tema--navy {
+  background: linear-gradient(145deg, #1d3a8f, var(--navy) 55%, var(--navy-2));
+}
+.tema--blue {
+  background: linear-gradient(145deg, #3566e0, var(--blue) 55%, #1a3d9e);
+}
+
+/* Presència institucional */
+.fet {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fet:hover {
+  transform: translateX(4px);
+}
+
+/* Projectes: cinta amb els títols que passa sola (decorativa, la llista real és a sota) */
+.cinta {
+  --gap: 0.75rem;
+  display: grid;
+  gap: var(--gap);
+  margin: 0 0 2.5rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.cinta__fila {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  animation: cinta 70s linear infinite;
+}
+.cinta__fila--inversa {
+  animation-direction: reverse;
+  animation-duration: 85s;
+}
+.cinta:hover .cinta__fila {
+  animation-play-state: paused;
+}
+.cinta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cinta span::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--teal-clar);
+}
+.cinta__fila--inversa span::before {
+  background: var(--blue);
+}
+@keyframes cinta {
+  to {
+    transform: translateX(calc(-50% - var(--gap) / 2));
+  }
+}
+.projecte__num {
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  transition: color 0.3s;
+}
+.projecte:hover .projecte__num {
+  color: var(--blue);
+}
+
+/* Federa't: banda blava amb anells que giren */
+.federat {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(40rem 20rem at 100% 0%, rgb(24 168 163 / 55%), transparent 60%),
+    linear-gradient(120deg, var(--navy-2), var(--navy) 60%, #1d3a8f);
+  color: #fff;
+}
+.federat h2 {
+  color: #fff;
+}
+.federat p {
+  color: #d4dcf3;
+}
+.federat__anells {
+  position: absolute;
+  z-index: -1;
+  right: -4rem;
+  top: 50%;
+  width: 26rem;
+  max-width: none;
+  translate: 0 -50%;
+  fill: none;
+  stroke-width: 10;
+  opacity: 0.35;
+  animation: gira-federat 50s linear infinite;
+}
+@keyframes gira-federat {
+  to {
+    rotate: 360deg;
+  }
+}
+.federat .btn--teal {
+  background: #fff;
+  color: var(--navy);
+}
+.federat .btn--teal:hover {
+  background: #e3f5f4;
+}
+.federat .btn:focus-visible {
+  outline-color: #fff;
+}
+
+/* Agenda */
+.agenda li {
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.agenda li:hover {
+  border-color: rgb(24 168 163 / 45%);
+  box-shadow: 0 12px 30px -16px rgb(13 27 77 / 25%);
+}
+
+/* Pausa general (botó de l'entrada): atura les animacions en bucle */
+.is-paused *,
+.is-paused *::before,
+.is-paused *::after {
+  animation-play-state: paused !important;
+}
+/* Les entrades lligades al scroll no són en bucle: han de continuar */
+.is-paused .section__head,
+.is-paused .card,
+.is-paused .tema,
+.is-paused .fet,
+.is-paused .projecte,
+.is-paused .agenda li,
+.is-paused .faq details,
+.is-paused .federat,
+.is-paused .header {
+  animation-play-state: running !important;
+}

@@ -127,6 +127,9 @@ npm run lighthouse -- https://fecamm.org/
 - **No hace falta banner de cookies si no hay cookies.** La analítica sin cookies y el vídeo que solo se carga al pulsar evitan el banner entero.
 - **Versión de Node:** las últimas versiones de Astro piden Node 22.23.4 y en mi equipo hay la 22.22.3, así que fijé Astro 7.4.1, la misma que en FEDERG. `npm audit` avisa de dos fallos que afectan a funciones que no uso; hay que actualizar cuando actualice Node.
 
+- **El público cambia lo que se enseña.** Para corregir el ejercicio, el [PENDENT] visible era lo mejor. Para que la FECAMM dé su opinión, distrae: en la segunda versión lo quité de la landing, sin inventar nada a cambio (o no sale, o pone "Properament").
+- **Animar sin perder rendimiento.** Las entradas al hacer scroll van solo con CSS (`animation-timeline: view()`), sin JavaScript; los navegadores que no lo soportan ven la página quieta. Con un botón de pausa y "reducir movimiento", Lighthouse se queda en 100.
+
 ### Dificultades
 
 - **Leer el briefing:** el PDF de 18 páginas está incrustado en Notion y no se puede copiar el texto, así que lo leí página a página. Las tablas del catálogo (sección 13) son más anchas que la página.

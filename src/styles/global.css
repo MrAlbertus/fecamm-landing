@@ -194,6 +194,25 @@ a {
 .btn--ghost:hover {
   background: var(--bg-soft);
 }
+.btn--light {
+  background: #fff;
+  color: var(--navy);
+}
+.btn--light:hover {
+  background: #e3f5f4;
+}
+.btn--outline-light {
+  border-color: rgb(255 255 255 / 70%);
+  color: #fff;
+}
+.btn--outline-light:hover {
+  background: rgb(255 255 255 / 12%);
+  border-color: #fff;
+}
+.btn--light:focus-visible,
+.btn--outline-light:focus-visible {
+  outline-color: #fff;
+}
 .btn--small {
   min-height: 2.25rem;
   padding: 0.35rem 0.9rem;
@@ -369,36 +388,9 @@ a {
   margin-top: 0.75rem;
 }
 
-/* ---------- Hero ---------- */
-.hero {
-  padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) 2rem;
-  background:
-    radial-gradient(60rem 30rem at 100% 0%, rgb(24 168 163 / 12%), transparent 60%),
-    radial-gradient(50rem 30rem at 0% 100%, rgb(35 80 196 / 8%), transparent 60%);
-}
-.hero h1 {
-  font-size: clamp(2.2rem, 1.3rem + 4.2vw, 4.25rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  max-width: 16ch;
-}
-.hero__lead {
-  max-width: 38rem;
-  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
-  color: var(--muted);
-}
-.hero__cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
 /* ---------- Vídeo (façana: no carrega res fins que hi hagi enllaç) ---------- */
 .video {
   position: relative;
-  max-width: 80rem; /* més ample faria el vídeo més alt que la pantalla */
-  margin-top: 2.5rem;
   aspect-ratio: 16 / 9;
   border-radius: calc(var(--radius) + 6px);
   overflow: hidden;
@@ -444,37 +436,6 @@ a {
 }
 .video__msg {
   margin-top: 0.75rem;
-}
-
-/* ---------- Xifres ---------- */
-.xifres {
-  background: var(--navy);
-  color: #fff;
-  padding-block: 2rem;
-}
-.xifres__list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem 1rem;
-  margin: 0;
-}
-@media (min-width: 48rem) {
-  .xifres__list {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-.xifres dt {
-  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-}
-.xifres dd {
-  margin: 0.25rem 0 0;
-  color: #cfd8f2;
-  font-size: 0.95rem;
-}
-.xifres .pendent {
-  margin-top: 0.4rem;
 }
 
 /* ---------- Temes forts ---------- */

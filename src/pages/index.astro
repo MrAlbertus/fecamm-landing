@@ -3,11 +3,8 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import Pendent from '../components/Pendent.astro';
-import { site, xifres, quiSom, temesForts, participa, preguntes, fonts } from '../data/contingut';
-import { VIDEO, urlInsercio } from '../config/video';
-
-const videoUrl = urlInsercio();
+import Hero from '../components/Hero.astro';
+import { quiSom, temesForts, participa, preguntes, fonts } from '../data/contingut';
 
 // Contingut editable des de /admin/ (src/content/)
 const presencia = (await getCollection('presencia', (p) => p.data.confirmat)).sort((a, b) => +a.data.data - +b.data.data);
@@ -26,6 +23,13 @@ const actes = (await getCollection('agenda', (a) => a.data.visible)).map((a) => 
 const ordre = (a: (typeof actes)[number]) => (a.passat ? 2 : a.data ? 0 : 1);
 actes.sort((a, b) => ordre(a) - ordre(b) || (+(a.data ?? 0) - +(b.data ?? 0)) * (a.passat ? -1 : 1));
 
+// Cinta de la secció de projectes: dues files que es repeteixen fins a omplir pantalles grans
+const omple = (llista: string[]) => Array.from({ length: Math.ceil(12 / llista.length) }, () => llista).flat();
+const cinta = [
+  omple(campanyes.map((c) => c.data.titol)),
+  omple([...temesForts.map((t) => t.titol), ...actes.map((a) => a.titol)]),
+];
+
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const dataLlarga = (d: Date) =>
   new Intl.DateTimeFormat('ca', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
@@ -35,58 +39,8 @@ const dataLlarga = (d: Date) =>
   <Header />
 
   <main id="contingut">
-    <!-- 1. Entrada: el nom complet és el protagonista i el vídeo ocupa el centre -->
-    <section class="hero" id="inici" aria-labelledby="titol">
-      <div class="wrap">
-        <span class="eyebrow">Federació · Catalunya</span>
-        <h1 id="titol">{site.nom}</h1>
-        <p class="hero__lead">{site.lema} {site.descripcio}</p>
-        <div class="hero__cta">
-          <a class="btn btn--navy" href="#fes-te-soci">Fes-te soci/a</a>
-          <a class="btn btn--ghost" href="#participa">Vull ajudar</a>
-        </div>
-
-        <figure class="video">
-          <button class="video__play" type="button" data-embed={videoUrl} data-titol={VIDEO.titol} aria-describedby={videoUrl ? undefined : 'video-msg'}>
-            <span class="video__icon">
-              <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-            </span>
-            <span class="visually-hidden">Reprodueix: {VIDEO.titol}</span>
-          </button>
-          <figcaption class="video__caption">Vídeo FECAMM</figcaption>
-        </figure>
-        {
-          !videoUrl && (
-            <p class="video__msg" id="video-msg">
-              <Pendent text="Vídeo per allotjar (YouTube no llistat o Vimeo), amb subtítols i sense reproducció automàtica. Falta el nom de la productora." />
-            </p>
-          )
-        }
-      </div>
-    </section>
-
-    <section class="xifres" aria-label="La FECAMM en xifres">
-      <div class="wrap">
-        <dl class="xifres__list">
-          {
-            xifres.map((x) => (
-              <div>
-                <dt>{x.valor}</dt>
-                <dd>
-                  {x.etiqueta}
-                  {x.pendent && (
-                    <>
-                      <br />
-                      <Pendent text={x.pendent} />
-                    </>
-                  )}
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </section>
+    <!-- 1. Entrada (nom, lema animat i vídeo) i xifres -->
+    <Hero />
 
     <!-- 2. Qui som -->
     <section class="section" id="qui-som" aria-labelledby="qui-som-t">
@@ -95,7 +49,6 @@ const dataLlarga = (d: Date) =>
           <span class="eyebrow">Qui som</span>
           <h2 id="qui-som-t">{quiSom.missio.titol}</h2>
           <p>{quiSom.missio.text}</p>
-          <Pendent text={quiSom.missio.pendent} />
         </div>
         <div class="grid grid--3">
           {
@@ -103,7 +56,6 @@ const dataLlarga = (d: Date) =>
               <article class="card">
                 <h3>{b.titol}</h3>
                 <p>{b.text}</p>
-                <Pendent text={b.pendent} />
               </article>
             ))
           }
@@ -120,11 +72,11 @@ const dataLlarga = (d: Date) =>
         </div>
         <div class="grid grid--3">
           {
-            temesForts.map((t) => (
+            temesForts.map((t, i) => (
               <article class={`tema tema--${t.to}`}>
+                <span class="tema__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{t.titol}</h3>
                 <p>{t.text}</p>
-                {t.pendent && <Pendent text={t.pendent} />}
               </article>
             ))
           }
@@ -151,10 +103,6 @@ const dataLlarga = (d: Date) =>
             ))
           }
         </ol>
-        <p class="nota">
-          Només hi surten actes fets i confirmats.
-          <Pendent text="Mapa institucional de Catalunya i Europa (dues capes: fet i previst) i data i acte de les visites que falten." />
-        </p>
       </div>
     </section>
 
@@ -164,8 +112,19 @@ const dataLlarga = (d: Date) =>
         <div class="section__head">
           <span class="eyebrow">Projectes</span>
           <h2 id="projectes-t">Els 20 projectes</h2>
-          <p>Cada projecte tindrà la seva pàgina amb objectius, entitats implicades i com hi pots participar.</p>
-          <Pendent text="Noms i fitxes dels projectes. Al Drive n'hi ha 23 (“FECAMM - 2027 - N”) i el briefing en diu 20." />
+          <p>El pla FECAMM 2027. Cada projecte tindrà la seva pàgina amb objectius, entitats implicades i com hi pots participar.</p>
+        </div>
+        <!-- Cinta decorativa amb campanyes, temes i actes (tot surt també a la seva secció) -->
+        <div class="cinta" aria-hidden="true">
+          {
+            cinta.map((fila, f) => (
+              <div class:list={['cinta__fila', { 'cinta__fila--inversa': f === 1 }]}>
+                {[...fila, ...fila].map((t) => (
+                  <span>{t}</span>
+                ))}
+              </div>
+            ))
+          }
         </div>
         <ol class="projectes">
           {
@@ -177,7 +136,7 @@ const dataLlarga = (d: Date) =>
                 ) : (
                   <span class="projecte__titol">{p.titol}</span>
                 )}
-                <span class="projecte__estat">{p.resum ?? 'Fitxa pendent'}</span>
+                <span class="projecte__estat">{p.resum ?? 'Properament'}</span>
               </li>
             ))
           }
@@ -222,7 +181,6 @@ const dataLlarga = (d: Date) =>
           <article class="card" id="fes-te-soci">
             <h3>{participa.soci.titol}</h3>
             <p>{participa.soci.text}</p>
-            <Pendent text={participa.soci.pendent} />
 
             <form class="form" method="dialog" data-demo-form style="margin-top:1.25rem">
               <div class="field">
@@ -263,11 +221,11 @@ const dataLlarga = (d: Date) =>
               <dl class="dades-pagament">
                 <div>
                   <dt>Bizum</dt>
-                  <dd><Pendent text="Codi Bizum per confirmar amb Tresoreria" /></dd>
+                  <dd>Properament</dd>
                 </div>
                 <div>
                   <dt>Transferència (IBAN)</dt>
-                  <dd><Pendent text="IBAN per confirmar amb Tresoreria" /></dd>
+                  <dd>Properament</dd>
                 </div>
               </dl>
             </article>
@@ -300,8 +258,7 @@ const dataLlarga = (d: Date) =>
                   {a.lloc && <span class="agenda__lloc">{a.lloc}</span>}
                   {a.resum && <span class="agenda__resum">{a.resum}</span>}
                 </span>
-                {a.data && <span class="etiqueta">{a.passat ? 'Fet' : 'Previst'}</span>}
-                {a.pendent && <Pendent text={a.pendent} />}
+                <span class="etiqueta">{a.data ? (a.passat ? 'Fet' : 'Previst') : 'Data per confirmar'}</span>
                 {a.inscripcio && !a.passat && (
                   <button class="btn btn--teal btn--small agenda__btn" type="button" data-apuntar={a.titol}>
                     M'hi apunto<span class="visually-hidden">: {a.titol}</span>
@@ -351,7 +308,7 @@ const dataLlarga = (d: Date) =>
           <span class="eyebrow">Comunitat</span>
           <h2 id="comunitats-t">Xarxes i comunitats</h2>
           <p>Grups de WhatsApp per temes i per territori, per compartir recursos i no sentir-se sol.</p>
-          <Pendent text="Llista de grups de WhatsApp i enllaços d'invitació (sense telèfons personals)" />
+          <a class="btn btn--teal" href="#contacte">Vull entrar en un grup</a>
         </div>
       </div>
     </section>
@@ -399,6 +356,10 @@ const dataLlarga = (d: Date) =>
     <!-- Federa't -->
     <section class="section section--soft" aria-labelledby="federat-t" style="padding-block:2.5rem">
       <div class="wrap federat">
+        <svg class="federat__anells" viewBox="0 0 240 150" aria-hidden="true" focusable="false">
+          <circle cx="85" cy="75" r="58" stroke="#5fd6d0" />
+          <circle cx="155" cy="75" r="58" stroke="#8fb0ff" />
+        </svg>
         <div>
           <h2 id="federat-t">Federa't: connecta i comparteix serveis</h2>
           <p style="margin:0.5rem 0 0">La teva entitat, amb més veu i més recursos.</p>
@@ -414,10 +375,6 @@ const dataLlarga = (d: Date) =>
           <span class="eyebrow">Contacte</span>
           <h2 id="contacte-t">Parlem</h2>
           <p>Escriu-nos i et respondrem com més aviat millor.</p>
-          <dl class="dades-pagament">
-            <div><dt>Correu</dt><dd><Pendent text="Correu de contacte (a la web de prova no hi van dades reals)" /></dd></div>
-            <div><dt>Telèfon</dt><dd><Pendent text="Telèfon de contacte" /></dd></div>
-          </dl>
         </div>
 
         <form class="form card" method="dialog" data-demo-form>
@@ -450,7 +407,7 @@ const dataLlarga = (d: Date) =>
 
 <script>
   // Vídeo: si hi ha enllaç (src/config/video.ts), el botó el substitueix pel reproductor.
-  // Si no n'hi ha, porta al missatge [PENDENT].
+  // Si no n'hi ha, porta al missatge de vídeo pendent.
   document.querySelector<HTMLButtonElement>('.video__play')?.addEventListener('click', (e) => {
     const btn = e.currentTarget as HTMLButtonElement;
     if (btn.dataset.embed) {
@@ -488,12 +445,12 @@ const dataLlarga = (d: Date) =>
     });
   });
 
-  // Formularis de prova: method="dialog" fa que el navegador no enviï res enlloc.
+  // Formularis: encara no estan connectats. method="dialog" fa que el navegador no enviï res enlloc.
   document.querySelectorAll<HTMLFormElement>('[data-demo-form]').forEach((form) => {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const status = form.querySelector<HTMLElement>('.form__status');
-      if (status) status.textContent = 'Formulari de prova: no s’ha enviat cap dada. Gràcies per provar-lo!';
+      if (status) status.textContent = 'Gràcies! Aquest formulari encara no està connectat: de moment no s’ha enviat cap dada.';
       form.reset();
     });
   });
@@ -517,6 +474,21 @@ const dataLlarga = (d: Date) =>
     // Clic fora del quadre: també tanca
     dialeg.addEventListener('click', (e) => {
       if (e.target === dialeg) dialeg.close();
+    });
+  }
+
+  // Focus de llum a les targetes: segueix el ratolí (només amb ratolí i sense "reduir moviment")
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let pendent = 0;
+    document.addEventListener('pointermove', (e) => {
+      const t = (e.target as Element).closest?.<HTMLElement>('.card, .projecte, .tema');
+      if (!t || pendent) return;
+      pendent = requestAnimationFrame(() => {
+        pendent = 0;
+        const r = t.getBoundingClientRect();
+        t.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        t.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
     });
   }
 

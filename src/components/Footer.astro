@@ -1,6 +1,5 @@
 ---
 import Logo from './Logo.astro';
-import Pendent from './Pendent.astro';
 import { site } from '../data/contingut';
 ---
 
@@ -13,11 +12,13 @@ import { site } from '../data/contingut';
           <span>{site.sigles}</span>
         </a>
         <p style="margin-top:0.75rem">{site.nom}</p>
-        <p>Amb la Fundació Patient73. <Pendent text="Enllaç a la web de Patient73" /></p>
+        <p>Amb la Fundació Patient73.</p>
       </div>
       <div>
         <h2>Xarxes</h2>
-        <Pendent text="Perfils oficials a xarxes socials" />
+        <ul>
+          <li><a href="https://www.youtube.com/@fecammfederaciocatalanadem8184" rel="noopener">YouTube</a></li>
+        </ul>
       </div>
       <div>
         <h2>Legal</h2>
@@ -29,7 +30,7 @@ import { site } from '../data/contingut';
       </div>
     </div>
     <p class="footer__legal">
-      Web de prova feta com a exercici de pràctiques. No és la web oficial de la FECAMM i no està indexada.
+      © {new Date().getFullYear()} {site.nom}. Proposta de disseny, no és la web oficial.
     </p>
   </div>
 </footer>

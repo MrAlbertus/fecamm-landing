@@ -26,7 +26,6 @@ export const xifres = [
   { valor: '11.500+', etiqueta: 'malalties minoritàries' },
   { valor: '20', etiqueta: 'projectes', pendent: 'Al Drive hi ha 23 fitxes de projecte' },
   { valor: '1 €', etiqueta: 'quota simbòlica', pendent: 'Quota per confirmar amb Tresoreria' },
-  { valor: '—', etiqueta: 'entitats federades', pendent: 'Nombre d’entitats per confirmar' },
 ];
 
 export const quiSom = {

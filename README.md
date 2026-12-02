@@ -1,6 +1,6 @@
 # Landing FECAMM (web de prueba)
 
-Ejercicio de prácticas: landing page para la Federació Catalana de Malalties Minoritàries (FECAMM) a partir del briefing en catalán (18 páginas). **No es la web oficial**: lleva aviso visible de "web de prova", `noindex` en el HTML y en las cabeceras, y no contiene datos reales de contacto, bancarios ni de salud.
+Ejercicio de prácticas: landing page para la Federació Catalana de Malalties Minoritàries (FECAMM) a partir del briefing en catalán (18 páginas). **No es la web oficial**: el pie lo dice ("Proposta de disseny, no és la web oficial"), lleva `noindex` en el HTML y en las cabeceras, y no contiene datos reales de contacto, bancarios ni de salud.
 
 - **Web publicada:** https://fecamm-landing.pages.dev
 - **Código:** https://github.com/MrAlbertus/fecamm-landing
@@ -10,11 +10,23 @@ Ejercicio de prácticas: landing page para la Federació Catalana de Malalties M
 ## Límites del ejercicio (se cumplen todos)
 
 - No se contacta con la FECAMM ni con nadie del briefing, y no se publica nada en fecamm.org.
-- Sin datos reales: correos, teléfono, Bizum, IBAN, cuotas y grupos de WhatsApp salen como **[PENDENT]**.
+- Sin datos reales: no hay correos, teléfono, Bizum, IBAN ni grupos de WhatsApp. Desde la segunda versión no se ven etiquetas [PENDENT] en la landing (ver «Segunda versión»); en el código siguen anotados en los campos `pendent`.
 - Los formularios no envían nada: usan `method="dialog"`, así que el navegador no manda los datos a ningún sitio (ni siquiera sin JavaScript) y no aparecen en la URL.
-- No se publica el vídeo real (archivo privado de 143 MB): hay una portada con botón que lleva al aviso [PENDENT]. Para poner un vídeo, ver «Cambiar el vídeo».
+- No se publica el vídeo nuevo (archivo privado de 143 MB). Mientras tanto se muestra el tráiler que la FECAMM ya tiene publicado en su canal de YouTube. Para cambiarlo, ver «Cambiar el vídeo».
 - Presencia institucional: solo los 3 actos con estado "Fet" del briefing. Las visitas al Parlament de Catalunya, Parlament Europeu, EMA y ELPA no salen hasta que haya fecha y acto confirmados.
 - No se usan fotos ni materiales del Drive: fotos de la cena sin permiso de imagen, camiseta, banner de Navidad y carnet de socio (propuestas no aprobadas) y logo real.
+
+## Segunda versión (2/12/2026)
+
+Después de ver la primera versión, Jose pidió:
+
+- **Un diseño más gráfico y con animaciones, como el de FEDERG.** La entrada es ahora un panel azul con el lema que va cambiando (cada frase con su icono y su color), los anillos del logo en grande, el vídeo al lado y las cifras con contador. Las secciones entran al hacer scroll, las tarjetas tienen un foco de luz que sigue el ratón y la sección de proyectos lleva una cinta animada. Está en `src/components/Hero.astro` y `src/styles/moviment.css`.
+- **Usar uno de los vídeos que la FECAMM ya tiene publicados**, hasta que pasen el real.
+- **Quitar los textos de demo** (la franja de "web de prova" y las etiquetas [PENDENT]), para que la FECAMM vea algo lo más parecido posible a la web final y pueda opinar.
+
+Lo que no cambia: no hay datos reales inventados, los formularios no envían nada, la web sigue con `noindex` y el pie indica que es una propuesta. Las páginas legales siguen como borrador con [PENDENT], porque necesitan los datos reales de la entidad.
+
+Las animaciones no usan librerías (CSS y un poco de JavaScript), se paran con el botón "Atura les animacions" y desaparecen con "reducir movimiento". Lighthouse sigue en 100 en rendimiento, accesibilidad y buenas prácticas.
 
 ## Tecnología
 
@@ -118,7 +130,7 @@ En `src/config/video.ts`, pon la plataforma (`'youtube'` o `'vimeo'`) y el ident
 
 - El vídeo no se carga hasta que alguien pulsa el botón: no hay reproducción automática ni cookies antes del clic.
 - YouTube se carga desde `youtube-nocookie.com`.
-- Con un vídeo configurado, el aviso [PENDENT] desaparece solo.
+- Ahora mismo está el tráiler "Trailer FECAMM: historias no tan raras" (`esVsSWZyFPM`). Si se deja sin vídeo, vuelve a salir el aviso [PENDENT].
 
 ## Despliegue (Cloudflare Pages)
 
