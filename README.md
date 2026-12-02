@@ -2,8 +2,8 @@
 
 Ejercicio de prácticas: landing page para la Federació Catalana de Malalties Minoritàries (FECAMM) a partir del briefing en catalán (18 páginas). **No es la web oficial**: lleva aviso visible de "web de prova", `noindex` en el HTML y en las cabeceras, y no contiene datos reales de contacto, bancarios ni de salud.
 
-- **Web publicada:** [PENDENT: dirección de Cloudflare Pages]
-- **Código:** [PENDENT: dirección del repositorio]
+- **Web publicada:** https://fecamm-landing.pages.dev
+- **Código:** https://github.com/MrAlbertus/fecamm-landing
 - **Documento de aprendizaje:** [APRENDIZAJE.md](APRENDIZAJE.md)
 - **Texto para la entrega en Notion:** [docs/entrega-notion.md](docs/entrega-notion.md)
 

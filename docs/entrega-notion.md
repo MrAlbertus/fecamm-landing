@@ -4,8 +4,8 @@
 
 ## Links
 
-- **Web publicada:** [PENDENT: dirección de Cloudflare Pages]
-- **Código (GitHub):** [PENDENT: dirección del repositorio]
+- **Web publicada:** https://fecamm-landing.pages.dev
+- **Código (GitHub):** https://github.com/MrAlbertus/fecamm-landing
 - **Páginas para revisar:**
   - Landing: `/`
   - Editor (Sveltia CMS): `/admin/`
