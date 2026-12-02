@@ -1,0 +1,19 @@
+---
+// Pàgina d'error. Cloudflare Pages la serveix amb codi 404 per a qualsevol ruta que no existeixi
+// (sense aquest fitxer, mostraria la portada amb codi 200).
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base title="Pàgina no trobada · FECAMM" description="Aquesta pàgina no existeix.">
+  <Header home={false} />
+  <main id="contingut" class="section">
+    <article class="wrap legal">
+      <h1>No hem trobat aquesta pàgina</h1>
+      <p>Pot ser que l'enllaç estigui malament o que la pàgina ja no existeixi.</p>
+      <p><a class="btn btn--navy" href="/">Torna a l'inici</a></p>
+    </article>
+  </main>
+  <Footer />
+</Base>
